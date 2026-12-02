@@ -103,6 +103,12 @@
       if(d<1||d>31){
         throw new Error('wrong day ' + d);
       }
+      if(1582!==y||10!==m){
+        var days = SolarUtil.getDaysOfMonth(y, m);
+        if(d>days){
+          throw new Error('only '+days+' days in solar year '+y+' month '+m);
+        }
+      }
       if(hour<0||hour>23){
         throw new Error('wrong hour '+hour);
       }
