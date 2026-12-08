@@ -75,3 +75,45 @@ test('test12', () => {
   expect(Solar.fromYmdHms(2021, 9, 15, 0, 0, 0).getWeek()).toBe(3);
   expect(Solar.fromYmdHms(2021, 9, 15, 23, 59, 59).getWeek()).toBe(3);
 });
+
+test('testWeeksOfMonthWhenMonthStartsBeforeFirstDay', () => {
+  // 月初的星期小于每周第一天时，跨月的第一周也要算成一周，否则会少算一周
+  // 2023-01-01 是周日，以周一为一周第一天，1月共6周
+  const start = 1;
+  expect(Solar.fromYmd(2023, 1, 1).getWeek()).toBe(0);
+  expect(SolarUtil.getWeeksOfMonth(2023, 1, start)).toBe(6);
+  expect(SolarWeek.fromYmd(2023, 1, 31, start).getIndex()).toBe(6);
+
+  // 2023-10-01 是周日，同理
+  expect(SolarUtil.getWeeksOfMonth(2023, 10, start)).toBe(6);
+  expect(SolarWeek.fromYmd(2023, 10, 31, start).getIndex()).toBe(6);
+
+  // 2019-01-01 是周二，以周三为一周第一天，同理
+  expect(SolarUtil.getWeeksOfMonth(2019, 1, 3)).toBe(6);
+  expect(SolarWeek.fromYmd(2019, 1, 31, 3).getIndex()).toBe(6);
+});
+
+test('testWeeksOfMonthEqualsLastDayIndex', () => {
+  // 一个月的周数，应当等于当月最后一天所在的周序号
+  for (let year = 2023; year <= 2026; year++) {
+    for (let month = 1; month <= 12; month++) {
+      const days = SolarUtil.getDaysOfMonth(year, month);
+      for (let start = 0; start < 7; start++) {
+        expect(SolarUtil.getWeeksOfMonth(year, month, start))
+            .toBe(SolarWeek.fromYmd(year, month, days, start).getIndex());
+      }
+    }
+  }
+});
+
+test('testNextSeparateMonthRoundTrip', () => {
+  // next(n, true) 跨月后，再用 next(-n, true) 应当回到原来的那一周
+  for (let start = 0; start < 7; start++) {
+    for (let month = 1; month <= 12; month++) {
+      const week = SolarWeek.fromYmd(2019, month, 1, start);
+      for (const n of [1, 2, -1, -2]) {
+        expect(week.next(n, true).next(-n, true).toString()).toBe(week.toString());
+      }
+    }
+  }
+});
