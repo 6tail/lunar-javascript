@@ -3883,7 +3883,11 @@
         return n;
       },
       getWeeksOfMonth:function(year, month, start){
-        return Math.ceil((this.getDaysOfMonth(year, month) + Solar.fromYmd(year, month, 1).getWeek() - start)/7);
+        var offset = Solar.fromYmd(year, month, 1).getWeek() - start;
+        if (offset < 0) {
+          offset += 7;
+        }
+        return Math.ceil((this.getDaysOfMonth(year, month) + offset)/7);
       }
     };
   })();
