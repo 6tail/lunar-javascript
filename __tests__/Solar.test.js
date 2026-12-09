@@ -1,4 +1,4 @@
-var {Solar, SolarUtil} = require('../lunar');
+var {Solar, SolarUtil, HolidayUtil} = require('../lunar');
 
 test('test', () => {
   var solar = Solar.fromYmd(2019,5,1);
@@ -159,4 +159,9 @@ test('29', () => {
 test('30', () => {
   expect(Solar.fromYmd(2024, 2, 29).toYmd()).toBe('2024-02-29');
   expect(Solar.fromYmd(1582, 10, 31).toYmd()).toBe('1582-10-31');
+});
+
+test('31', () => {
+    expect(HolidayUtil.getHoliday(2014, 10, 4).getTarget()).toBe('2014-10-01');
+    expect(HolidayUtil.getHoliday(2015, 10, 4).getTarget()).toBe('2015-10-01');
 });

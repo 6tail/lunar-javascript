@@ -3,4 +3,4 @@
 .gitignore
 *.html
 *.iml
-
+__tests__/
