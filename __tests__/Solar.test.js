@@ -149,3 +149,14 @@ test('28', () => {
   const solar = Solar.fromYmd(2023, 8, 31);
   expect(solar.nextMonth(6).toYmd()).toBe('2024-02-29');
 });
+
+test('29', () => {
+  expect(() => Solar.fromYmd(2023, 2, 29)).toThrow('only 28 days in solar year 2023 month 2');
+  expect(() => Solar.fromYmd(2023, 2, 30)).toThrow('only 28 days in solar year 2023 month 2');
+  expect(() => Solar.fromYmd(2023, 4, 31)).toThrow('only 30 days in solar year 2023 month 4');
+});
+
+test('30', () => {
+  expect(Solar.fromYmd(2024, 2, 29).toYmd()).toBe('2024-02-29');
+  expect(Solar.fromYmd(1582, 10, 31).toYmd()).toBe('1582-10-31');
+});
