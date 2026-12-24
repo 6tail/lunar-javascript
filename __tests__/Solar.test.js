@@ -1,4 +1,4 @@
-var {Solar, SolarUtil, HolidayUtil} = require('../lunar');
+var {Solar, SolarUtil, HolidayUtil, I18n} = require('../lunar');
 
 test('test', () => {
   var solar = Solar.fromYmd(2019,5,1);
@@ -164,4 +164,30 @@ test('30', () => {
 test('31', () => {
     expect(HolidayUtil.getHoliday(2014, 10, 4).getTarget()).toBe('2014-10-01');
     expect(HolidayUtil.getHoliday(2015, 10, 4).getTarget()).toBe('2015-10-01');
+});
+
+test('32', () => {
+  // 2025年起，除夕和5月2日为法定节假日
+  expect(Solar.fromYmd(2025, 1, 28).getSalaryRate()).toBe(3);
+  expect(Solar.fromYmd(2026, 2, 16).getSalaryRate()).toBe(3);
+  expect(Solar.fromYmd(2025, 5, 2).getSalaryRate()).toBe(3);
+  expect(Solar.fromYmd(2026, 5, 2).getSalaryRate()).toBe(3);
+
+  // 前后的调休日不变
+  expect(Solar.fromYmd(2026, 2, 15).getSalaryRate()).toBe(2);
+  expect(Solar.fromYmd(2026, 2, 20).getSalaryRate()).toBe(2);
+  expect(Solar.fromYmd(2026, 5, 3).getSalaryRate()).toBe(2);
+
+  // 2024年仍按旧规定
+  expect(Solar.fromYmd(2024, 2, 9).getSalaryRate()).toBe(1);
+  expect(Solar.fromYmd(2024, 5, 2).getSalaryRate()).toBe(2);
+});
+
+test('33', () => {
+  I18n.setLanguage('en');
+  try {
+    expect(Solar.fromYmd(2026, 4, 5).getSalaryRate()).toBe(3);
+  } finally {
+    I18n.setLanguage('chs');
+  }
 });
