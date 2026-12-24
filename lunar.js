@@ -501,11 +501,19 @@
           if (this._p.month === 5 && this._p.day === 1) {
             return 3;
           }
+          // 劳动节第2天，2025年起为法定节假日
+          if (this._p.year >= 2025 && this._p.month === 5 && this._p.day === 2) {
+            return 3;
+          }
           // 国庆
           if (this._p.month === 10 && this._p.day >= 1 && this._p.day <= 3) {
             return 3;
           }
           var lunar = this.getLunar();
+          // 除夕，2025年起为法定节假日
+          if (this._p.year >= 2025 && Math.abs(lunar.getMonth()) === 12 && lunar.getDay() >= 29 && lunar.getYear() !== lunar.next(1).getYear()) {
+            return 3;
+          }
           // 春节
           if (lunar.getMonth() === 1 && lunar.getDay() >= 1 && lunar.getDay() <= 3) {
             return 3;
@@ -519,7 +527,7 @@
             return 3;
           }
           // 清明
-          if ('清明' === lunar.getJieQi()) {
+          if (I18n.getMessage('jq.qingMing') === lunar.getJieQi()) {
             return 3;
           }
           var holiday = HolidayUtil.getHoliday(this._p.year, this._p.month, this._p.day);
