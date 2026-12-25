@@ -6109,6 +6109,8 @@
           var asc = false;
           if (solarYmd>=jieQi[I18n.getMessage('jq.dongZhi')].toYmd() && solarYmd<jieQi[I18n.getMessage('jq.xiaZhi')].toYmd()) {
             asc = true;
+          } else if (solarYmd>=jieQi['DONG_ZHI'].toYmd()) {
+            asc = true;
           }
           var offset = asc ? [0, 3, 6] : [8, 5, 2];
           var start = offset[this._p.lunar.getDayZhiIndex() % 3];
