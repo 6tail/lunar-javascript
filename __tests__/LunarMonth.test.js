@@ -35,3 +35,18 @@ test('test6', () => {
   expect(month.getIndex()).toBe(1);
   expect(month.getGanZhi()).toBe('壬寅');
 });
+
+test('方位描述', () => {
+  let month = LunarMonth.fromYm(2024, 1);
+  expect(month.getPositionXiDesc()).toBe('西南');
+  expect(month.getPositionYangGuiDesc()).toBe('正西');
+  expect(month.getPositionYinGuiDesc()).toBe('西北');
+  expect(month.getPositionFuDesc()).toBe('西北');
+  expect(month.getPositionFuDesc(1)).toBe('正东');
+  expect(month.getPositionCaiDesc()).toBe('西南');
+
+  // 闰月
+  month = LunarMonth.fromYm(2023, -2);
+  expect(month.getPositionXiDesc()).toBe('西北');
+  expect(month.getPositionCaiDesc()).toBe('东北');
+});
