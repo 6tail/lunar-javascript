@@ -58,3 +58,14 @@ it('test6', () => {
   const yun = eightChar.getYun(0, 2);
   expect(yun.getStartSolar().toYmd()).toBe('2020-03-21');
 });
+
+it('test7', () => {
+  const solar = Solar.fromYmdHms(2018, 6, 11, 9, 30, 0);
+  const daYun = solar.getLunar().getEightChar().getYun(0, 2).getDaYun();
+  expect(daYun[0].getGanZhi()).toBe('');
+  expect(daYun[0].getXun()).toBe('');
+  expect(daYun[0].getXunKong()).toBe('');
+  expect(daYun[1].getGanZhi()).toBe('丁巳');
+  expect(daYun[1].getXun()).toBe('甲寅');
+  expect(daYun[1].getXunKong()).toBe('子丑');
+});
