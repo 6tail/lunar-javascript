@@ -106,6 +106,14 @@ test('testWeeksOfMonthEqualsLastDayIndex', () => {
   }
 });
 
+test('1582年10月的周序号按实际天数计算', () => {
+  for (let start = 0; start < 7; start++) {
+    const last = SolarWeek.fromYmd(1582, 10, 31, start);
+    expect(last.getIndex()).toBe(SolarUtil.getWeeksOfMonth(1582, 10, start));
+    expect(SolarWeek.fromYmd(1582, 11, 1, start).next(-1, true).toString()).toBe(last.toString());
+  }
+});
+
 test('testNextSeparateMonthRoundTrip', () => {
   // next(n, true) 跨月后，再用 next(-n, true) 应当回到原来的那一周
   for (let start = 0; start < 7; start++) {

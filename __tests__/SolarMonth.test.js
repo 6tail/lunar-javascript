@@ -1,5 +1,13 @@
 var {SolarMonth} = require('../lunar');
 
+test('月末跨月时最后一周仍属于当月', () => {
+  const weeks = SolarMonth.fromYm(2022, 7).getWeeks(0);
+  const last = weeks[weeks.length - 1];
+  expect(last.toString()).toBe('2022.7.6');
+  expect(last.getDaysInMonth().map(day => day.toYmd())).toEqual(['2022-07-31']);
+  expect(last.getDays()[6].toYmd()).toBe('2022-08-06');
+});
+
 test('toString()', () => {
   const month = SolarMonth.fromYm(2019, 5);
   expect(month.toString()).toBe('2019-5');
