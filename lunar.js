@@ -1,4 +1,4 @@
-/*! lunar-javascript v1.8.1 */
+/*! lunar-javascript v1.8.2 */
 ;(function(root,factory){
   if (typeof define==='function'&&define.amd){
     define(factory);
@@ -57,7 +57,7 @@
       }
       if(hour>23){
         hour-=24;
-        day+=1;
+        return _fromYmdHms(year,month,day,hour,minute,second).nextDay(1);
       }
       return _fromYmdHms(year,month,day,hour,minute,second);
     };

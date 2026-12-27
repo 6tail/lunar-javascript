@@ -191,3 +191,9 @@ test('33', () => {
     I18n.setLanguage('chs');
   }
 });
+
+test('fromJulianDay hour carry', () => {
+  expect(Solar.fromJulianDay(2299160.499999).toYmdHms()).toBe('1582-10-15 00:00:00');
+  expect(Solar.fromJulianDay(2461465.499999).toYmdHms()).toBe('2027-03-01 00:00:00');
+  expect(Solar.fromJulianDay(2461831.499999).toYmdHms()).toBe('2028-03-01 00:00:00');
+});
