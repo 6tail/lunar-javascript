@@ -60,3 +60,6 @@
 2. 修复：LunarMonth获取方位描述时报错的问题。
 3. 修复：DaYun.getXun和getXunKong首项报错的问题。
 4. 优化：补充神煞翻译：三丧、鬼哭、大退、四离。
+
+## [1.8.1] - 2026-12-27
+1. 修复：冬至后LunarTime.getNineStar顺逆错误。
