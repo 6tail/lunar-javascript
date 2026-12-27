@@ -1,4 +1,4 @@
-/*! lunar-javascript v1.7.9 */
+/*! lunar-javascript v1.8.0 */
 ;(function(root,factory){
   if (typeof define==='function'&&define.amd){
     define(factory);
@@ -7964,6 +7964,10 @@
         'sn.jiuHu': 'Nine Tiger',
         'sn.qiNiao': 'Seven Bird',
         'sn.liuShe': 'Six Snake',
+        'sn.sanSang': 'Three Mournings',
+        'sn.guiKu': 'Ghost Wailing',
+        'sn.daTui': 'Great Retreat',
+        'sn.siLi': 'Four Separations',
         's.none': 'None',
         's.goodLuck': 'Good luck',
         's.badLuck': 'Bad luck',

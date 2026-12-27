@@ -54,3 +54,9 @@
 2. 修复：SolarUtil.getWeeksOfMonth月初跨周少算一周的问题。
 3. 修复：2014-10-04和2015-10-04法定假日target的错误。
 4. 优化：Solar.fromYmd增加天数校验。
+
+## [1.8.0] - 2026-12-27
+1. 修复：Solar.getSalaryRate部分法定节假日未返回3倍的问题。
+2. 修复：LunarMonth获取方位描述时报错的问题。
+3. 修复：DaYun.getXun和getXunKong首项报错的问题。
+4. 优化：补充神煞翻译：三丧、鬼哭、大退、四离。
