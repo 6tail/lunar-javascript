@@ -191,3 +191,20 @@ test('33', () => {
     I18n.setLanguage('chs');
   }
 });
+
+test('34', () => {
+  // 距零点 0.25 秒时进位到次日，0.75 秒时保留当天的最后一秒
+  const march = Solar.fromYmd(2024, 3, 1).getJulianDay();
+  expect(Solar.fromJulianDay(march - 0.75 / 86400).toYmdHms()).toBe('2024-02-29 23:59:59');
+  expect(Solar.fromJulianDay(march - 0.25 / 86400).toYmdHms()).toBe('2024-03-01 00:00:00');
+});
+
+test('35', () => {
+  const january = Solar.fromYmd(2025, 1, 1).getJulianDay();
+  expect(Solar.fromJulianDay(january - 0.25 / 86400).toYmdHms()).toBe('2025-01-01 00:00:00');
+});
+
+test('36', () => {
+  const october = Solar.fromYmd(1582, 10, 15).getJulianDay();
+  expect(Solar.fromJulianDay(october - 0.25 / 86400).toYmdHms()).toBe('1582-10-15 00:00:00');
+});
