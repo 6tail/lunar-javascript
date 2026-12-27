@@ -5981,8 +5981,8 @@
                 }
                 return LunarUtil.JIA_ZI[offset];
               },
-              getXun:function(){return LunarUtil.getXun(this.getGanZhi());},
-              getXunKong:function(){return LunarUtil.getXunKong(this.getGanZhi());},
+              getXun:function(){return this._p.index < 1 ? '' : LunarUtil.getXun(this.getGanZhi());},
+              getXunKong:function(){return this._p.index < 1 ? '' : LunarUtil.getXunKong(this.getGanZhi());},
               getLiuNian: function(n){
                 if (!n) {
                   n = 10;
