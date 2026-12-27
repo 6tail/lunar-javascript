@@ -2843,31 +2843,31 @@
           return LunarUtil.POSITION_XI[this.getGanIndex() + 1];
         },
         getPositionXiDesc:function(){
-          return LunarUtil.POSITION_DESC.get(this.getPositionXi());
+          return LunarUtil.POSITION_DESC[this.getPositionXi()];
         },
         getPositionYangGui:function(){
           return LunarUtil.POSITION_YANG_GUI[this.getGanIndex() + 1];
         },
         getPositionYangGuiDesc:function(){
-          return LunarUtil.POSITION_DESC.get(this.getPositionYangGui());
+          return LunarUtil.POSITION_DESC[this.getPositionYangGui()];
         },
         getPositionYinGui:function(){
           return LunarUtil.POSITION_YIN_GUI[this.getGanIndex() + 1];
         },
         getPositionYinGuiDesc:function(){
-          return LunarUtil.POSITION_DESC.get(this.getPositionYinGui());
+          return LunarUtil.POSITION_DESC[this.getPositionYinGui()];
         },
         getPositionFu:function(sect){
           return (1 === sect ? LunarUtil.POSITION_FU : LunarUtil.POSITION_FU_2)[this.getGanIndex() + 1];
         },
         getPositionFuDesc:function(sect){
-          return LunarUtil.POSITION_DESC.get(this.getPositionFu(sect));
+          return LunarUtil.POSITION_DESC[this.getPositionFu(sect)];
         },
         getPositionCai:function(){
           return LunarUtil.POSITION_CAI[this.getGanIndex() + 1];
         },
         getPositionCaiDesc:function(){
-          return LunarUtil.POSITION_DESC.get(this.getPositionCai());
+          return LunarUtil.POSITION_DESC[this.getPositionCai()];
         },
         getPositionTaiSui:function(){
           var p;
