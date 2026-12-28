@@ -586,6 +586,12 @@
       }
       var startYear = baseYear - 1;
 
+      var isMatch = function(solar){
+        var lunar = solar.getLunar();
+        var dgz = (2 === sect) ? lunar.getDayInGanZhiExact2() : lunar.getDayInGanZhiExact();
+        return lunar.getYearInGanZhiExact() === yearGanZhi && lunar.getMonthInGanZhiExact() === monthGanZhi && dgz === dayGanZhi && lunar.getTimeInGanZhi() === timeGanZhi;
+      };
+
       // 结束年
       var endYear = new Date().getFullYear();
 
@@ -618,12 +624,13 @@
               }
               // 验证一下
               var solar = Solar.fromYmdHms(solarTime.getYear(), solarTime.getMonth(), solarTime.getDay(), hour, mi, s);
-              if (d === 30) {
+              var matched = isMatch(solar);
+              if (!matched && d >= 29) {
+                // 下一节令当天(两节令相隔29至32天)，整点可能已过节令，往前推1小时再验证
                 solar = solar.nextHour(-1);
+                matched = isMatch(solar);
               }
-              var lunar = solar.getLunar();
-              var dgz = (2 === sect) ? lunar.getDayInGanZhiExact2() : lunar.getDayInGanZhiExact();
-              if (lunar.getYearInGanZhiExact() === yearGanZhi && lunar.getMonthInGanZhiExact() === monthGanZhi && dgz === dayGanZhi && lunar.getTimeInGanZhi() === timeGanZhi) {
+              if (matched) {
                 l.push(solar);
               }
             }
