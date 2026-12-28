@@ -2038,7 +2038,11 @@
           if(offset < 0) {
             offset += 7;
           }
-          return Math.ceil((this._p.day + offset)/7);
+          var day = this._p.day;
+          if (1582 === this._p.year && 10 === this._p.month && day >= 15) {
+            day -= 10;
+          }
+          return Math.ceil((day + offset)/7);
         },
         /**
          * 获取当前日期是在当年第几周
@@ -2095,7 +2099,8 @@
                     week = _fromYmd(lastDay.getYear(), lastDay.getMonth(), lastDay.getDay(), start);
                     weekMonth = week.getMonth();
                   } else {
-                    solar = Solar.fromYmd(week.getYear(), week.getMonth(), SolarUtil.getDaysOfMonth(week.getYear(), week.getMonth()));
+                    var days = SolarUtil.getDaysOfMonth(week.getYear(), week.getMonth());
+                    solar = Solar.fromYmd(week.getYear(), week.getMonth(), 1).next(days - 1);
                     week = _fromYmd(solar.getYear(), solar.getMonth(), solar.getDay(), start);
                   }
                 }
@@ -2255,13 +2260,9 @@
           }
           var l = [];
           var week = SolarWeek.fromYmd(this._p.year, this._p.month, 1, start);
-          while (true) {
+          while (week.getYear() === this._p.year && week.getMonth() === this._p.month) {
             l.push(week);
-            week = week.next(1, false);
-            var firstDay = week.getFirstDay();
-            if (firstDay.getYear() > this._p.year || firstDay.getMonth() > this._p.month) {
-              break;
-            }
+            week = week.next(1, true);
           }
           return l;
         },
