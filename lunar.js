@@ -1163,13 +1163,13 @@
         _checkLang:function(){
           var lang = I18n.getLanguage();
           if (this._p.lang !== lang) {
-            for (var i = 0, j = LunarUtil.JIE_QI_IN_USE.length; i < j; i++) {
-              var newKey = LunarUtil.JIE_QI_IN_USE[i];
-              var oldKey = this._p.jieQiList[i];
-              var value = this._p.jieQi[oldKey];
-              this._p.jieQiList[i] = newKey;
-              this._p.jieQi[newKey] = value;
+            var list = LunarUtil.JIE_QI_IN_USE.slice();
+            var table = {};
+            for (var i = 0, j = list.length; i < j; i++) {
+              table[list[i]] = this._p.jieQi[this._p.jieQiList[i]];
             }
+            this._p.jieQiList = list;
+            this._p.jieQi = table;
             this._p.lang = lang;
           }
         },
@@ -1298,8 +1298,9 @@
           return '';
         },
         getJieQi:function(){
-          for(var key in this._p.jieQi){
-            var d = this._getJieQiSolar(key);
+          var table = this.getJieQiTable();
+          for(var key in table){
+            var d = table[key];
             if(d.getYear() === this._p.solar.getYear() && d.getMonth() === this._p.solar.getMonth() && d.getDay() === this._p.solar.getDay()){
               return this._convertJieQi(key);
             }
@@ -1612,6 +1613,7 @@
           return this._p.jieQi;
         },
         getJieQiList:function(){
+          this._checkLang();
           return this._p.jieQiList;
         },
         getNextJie:function(wholeDay){
@@ -1685,14 +1687,15 @@
             }
           }
           var today = this._p.solar[wholeDay ? 'toYmd' : 'toYmdHms']();
-          for(var key in this._p.jieQi){
+          var table = this.getJieQiTable();
+          for(var key in table){
             var jq = this._convertJieQi(key);
             if(filter){
               if(!filters[jq]){
                 continue;
               }
             }
-            var solar = this._getJieQiSolar(key);
+            var solar = table[key];
             var day = solar[wholeDay ? 'toYmd' : 'toYmdHms']();
             if(forward){
               if(day<=today){
@@ -1718,8 +1721,9 @@
           return this._buildJieQi(name, near);
         },
         getCurrentJieQi:function(){
-          for(var key in this._p.jieQi){
-            var d = this._getJieQiSolar(key);
+          var table = this.getJieQiTable();
+          for(var key in table){
+            var d = table[key];
             if(d.getYear() === this._p.solar.getYear() && d.getMonth() === this._p.solar.getMonth() && d.getDay() === this._p.solar.getDay()){
               return this._buildJieQi(this._convertJieQi(key), d);
             }
