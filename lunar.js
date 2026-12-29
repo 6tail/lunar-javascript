@@ -5423,91 +5423,44 @@
         }
       };
     };
-    var _buildHolidayForward = function(s){
+    var _parseHoliday = function(s){
       var day = s.substring(0,8);
       var name = _NAMES_IN_USE[s.charCodeAt(8)-_ZERO];
       var work = s.charCodeAt(9)===_ZERO;
       var target = s.substring(10, 18);
       return _buildHoliday(day,name,work,target);
     };
-    var _buildHolidayBackward = function(s){
-      var size = s.length;
-      var day = s.substring(size-18,size-10);
-      var name = _NAMES_IN_USE[s.charCodeAt(size-10)-_ZERO];
-      var work = s.charCodeAt(size-9)===_ZERO;
-      var target = s.substring(size-8);
-      return _buildHoliday(day,name,work,target);
-    };
-    var _findForward = function(key){
-      var start = _DATA_IN_USE.indexOf(key);
-      if(start<0) {
-        return null;
-      }
-      var right = _DATA_IN_USE.substring(start);
-      var n = right.length%_SIZE;
-      if(n>0){
-        right = right.substring(n);
-      }
-      while((0!==right.indexOf(key))&&right.length>=_SIZE){
-        right = right.substring(_SIZE);
-      }
-      return right;
-    };
-    var _findBackward = function(key){
-      var start = _DATA_IN_USE.lastIndexOf(key);
-      if(start<0) {
-        return null;
-      }
-      var keySize = key.length;
-      var left = _DATA_IN_USE.substring(0,start+keySize);
-      var size = left.length;
-      var n = size%_SIZE;
-      if(n>0){
-        left = left.substring(0,size-n);
-      }
-      size = left.length;
-      while((size-keySize!==left.lastIndexOf(key))&&size>=_SIZE){
-        left = left.substring(0,size-_SIZE);
-        size = left.length;
-      }
-      return left;
-    };
-    var _findHolidaysForward = function(key){
+    var _findHolidays = function(key, byTarget){
       var l = [];
-      var s = _findForward(key);
-      if(null==s) {
+      if(!key){
         return l;
       }
-      while(0===s.indexOf(key)){
-        l.push(_buildHolidayForward(s));
-        s = s.substring(_SIZE);
+      // 日期在每条记录的开头，关联节日在末尾。相同节日的记录不一定连续。
+      var offset = byTarget ? _SIZE - key.length : 0;
+      for(var i = _DATA_IN_USE.indexOf(key); i >= 0; i = _DATA_IN_USE.indexOf(key, i + 1)){
+        if(i % _SIZE !== offset){
+          continue;
+        }
+        var start = i - offset;
+        l.push(_parseHoliday(_DATA_IN_USE.substring(start, start + _SIZE)));
+        if(!byTarget && 8 === key.length){
+          break;
+        }
       }
-      return l;
-    };
-    var _findHolidaysBackward = function(key){
-      var l = [];
-      var s = _findBackward(key);
-      if(null==s) {
-        return l;
+      // fix() 追加的日期可能早于已有记录。
+      if(_DATA_IN_USE !== _DATA && l.length > 1){
+        l.sort(function(a, b){return a.getDay().localeCompare(b.getDay());});
       }
-      var size = s.length;
-      var keySize = key.length;
-      while(size-keySize===s.lastIndexOf(key)){
-        l.push(_buildHolidayBackward(s));
-        s = s.substring(0,size-_SIZE);
-        size = s.length;
-      }
-      l.reverse();
       return l;
     };
     var _getHoliday = function(args){
       var l = [];
       switch(args.length){
         case 1:
-          l = _findHolidaysForward(args[0].replace(/-/g,''));
+          l = _findHolidays(args[0].replace(/-/g,''));
           break;
         case 3:
-          l = _findHolidaysForward(args[0]+_padding(args[1])+_padding(args[2]));
+          l = _findHolidays(args[0]+_padding(args[1])+_padding(args[2]));
           break;
       }
       return l.length<1?null:l[0];
@@ -5516,10 +5469,10 @@
       var l = [];
       switch(args.length){
         case 1:
-          l = _findHolidaysForward((args[0]+'').replace(/-/g,''));
+          l = _findHolidays((args[0]+'').replace(/-/g,''));
           break;
         case 2:
-          l = _findHolidaysForward(args[0]+_padding(args[1]));
+          l = _findHolidays(args[0]+_padding(args[1]));
           break;
       }
       return l;
@@ -5528,10 +5481,10 @@
       var l = [];
       switch(args.length){
         case 1:
-          l = _findHolidaysBackward((args[0]+'').replace(/-/g,''));
+          l = _findHolidays((args[0]+'').replace(/-/g,''), true);
           break;
         case 3:
-          l = _findHolidaysBackward(args[0]+_padding(args[1])+_padding(args[2]));
+          l = _findHolidays(args[0]+_padding(args[1])+_padding(args[2]), true);
           break;
       }
       return l;
