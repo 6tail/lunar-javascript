@@ -43,6 +43,16 @@ test('test2', () => {
   expect(HolidayUtil.getHoliday('2016-10-04').getTarget()).toBe('2016-10-01');
 });
 
+test('2013年清明节和国庆节调休上班', () => {
+  const qingming = HolidayUtil.getHoliday('2013-04-07');
+  expect(qingming.isWork()).toBe(true);
+  expect(qingming.getTarget()).toBe('2013-04-04');
+
+  const nationalDay = HolidayUtil.getHoliday('2013-10-12');
+  expect(nationalDay.isWork()).toBe(true);
+  expect(nationalDay.getTarget()).toBe('2013-10-01');
+});
+
 test('testRemove', () => {
   let holiday = HolidayUtil.getHoliday('2010-01-01');
   expect(holiday.getName()).toBe('元旦');
