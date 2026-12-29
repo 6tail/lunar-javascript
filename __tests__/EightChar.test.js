@@ -258,3 +258,14 @@ test('test29', () => {
   })
   expect(timeList).toStrictEqual(['1812-02-18 16:00:00', '1992-03-05 15:00:00']);
 });
+
+test('八字转阳历，下一节令当天、交节之前的时辰', () => {
+  const convert = (ganZhi, sect) => Solar.fromBaZi(...ganZhi.split(' '), sect, 2000).map(solar => solar.toYmdHms());
+  // 惊蛰 2015-03-06 05:55:40，与立春相隔30天，子时
+  expect(convert('乙未 戊寅 辛巳 戊子', 2)).toStrictEqual(['2015-03-06 00:00:00']);
+  // 立夏 2015-05-06 03:52:36，与清明相隔31天，寅时
+  expect(convert('乙未 庚辰 壬午 壬寅', 1)).toStrictEqual(['2015-05-06 03:00:00']);
+  expect(convert('乙未 庚辰 壬午 壬寅', 2)).toStrictEqual(['2015-05-06 03:00:00']);
+  // 立夏之后的寅时已属巳月
+  expect(convert('乙未 辛巳 壬午 壬寅', 2)).toStrictEqual(['2015-05-06 04:00:00']);
+});
