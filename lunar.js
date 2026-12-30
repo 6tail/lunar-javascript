@@ -1163,13 +1163,18 @@
         _checkLang:function(){
           var lang = I18n.getLanguage();
           if (this._p.lang !== lang) {
-            var list = LunarUtil.JIE_QI_IN_USE.slice();
-            var table = {};
+            var list = this._p.jieQiList;
+            var table = this._p.jieQi;
+            var dates = [];
+            // 先按节气顺序保存日期，避免新旧名称重叠时覆盖尚未读取的日期。
             for (var i = 0, j = list.length; i < j; i++) {
-              table[list[i]] = this._p.jieQi[this._p.jieQiList[i]];
+              dates.push(table[list[i]]);
+              delete table[list[i]];
             }
-            this._p.jieQiList = list;
-            this._p.jieQi = table;
+            for (i = 0; i < j; i++) {
+              list[i] = LunarUtil.JIE_QI_IN_USE[i];
+              table[list[i]] = dates[i];
+            }
             this._p.lang = lang;
           }
         },
