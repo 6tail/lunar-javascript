@@ -37,6 +37,26 @@ test('test1', () => {
   expect(HolidayUtil.getHoliday('2021-05-29') + '').toBe('2021-05-29 我的生日 2021-05-29');
   expect(HolidayUtil.getHoliday('2021-11-11') + '').toBe('2021-11-11 结婚纪念日 2021-11-11');
   expect(HolidayUtil.getHoliday('2021-12-01') + '').toBe('2021-12-01 她的生日 2021-12-01');
+  expect(HolidayUtil.getHolidays(2021, 5).map(h => h.getDay())).toContain('2021-05-29');
+  const days = HolidayUtil.getHolidays(2021).map(h => h.getDay());
+  expect(days).toContain('2021-11-11');
+  expect(days).toEqual(days.slice().sort());
+});
+
+test('国庆调休与假期之间有中秋节', () => {
+  const holidays = HolidayUtil.getHolidaysByTarget(2026, 10, 1);
+  expect(holidays.map(h => h.getDay())).toEqual([
+    '2026-09-20', '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04',
+    '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-10'
+  ]);
+  expect(holidays.filter(h => h.isWork()).map(h => h.getDay())).toEqual(['2026-09-20', '2026-10-10']);
+});
+
+test('中秋节前后的国庆假期都属于同一个节日', () => {
+  expect(HolidayUtil.getHolidaysByTarget('2017-10-01').map(h => h.getDay())).toEqual([
+    '2017-09-30', '2017-10-01', '2017-10-02', '2017-10-03',
+    '2017-10-05', '2017-10-06', '2017-10-07', '2017-10-08'
+  ]);
 });
 
 test('test2', () => {
