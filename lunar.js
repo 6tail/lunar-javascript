@@ -603,36 +603,34 @@
           var jieQiTable = jieQiLunar.getJieQiTable();
           // 节令推移，年干支和月干支就都匹配上了
           var solarTime = jieQiTable[jieQiList[4 + m]];
-          if (solarTime.getYear() >= baseYear) {
-            // 日干支和节令干支的偏移值
-            var d = LunarUtil.getJiaZiIndex(dayGanZhi) - LunarUtil.getJiaZiIndex(solarTime.getLunar().getDayInGanZhiExact2());
-            if (d < 0) {
-              d += 60;
+          // 日干支和节令干支的偏移值
+          var d = LunarUtil.getJiaZiIndex(dayGanZhi) - LunarUtil.getJiaZiIndex(solarTime.getLunar().getDayInGanZhiExact2());
+          if (d < 0) {
+            d += 60;
+          }
+          if (d > 0) {
+            // 从节令推移天数
+            solarTime = solarTime.next(d);
+          }
+          for (var i = 0, j = hours.length; i < j; i++) {
+            var hour = hours[i];
+            var mi = 0;
+            var s = 0;
+            if (d === 0 && hour === solarTime.getHour()) {
+              // 如果正好是节令当天，且小时和节令的小时数相等的极端情况，把分钟和秒钟带上
+              mi = solarTime.getMinute();
+              s = solarTime.getSecond();
             }
-            if (d > 0) {
-              // 从节令推移天数
-              solarTime = solarTime.next(d);
+            // 验证一下
+            var solar = Solar.fromYmdHms(solarTime.getYear(), solarTime.getMonth(), solarTime.getDay(), hour, mi, s);
+            var matched = isMatch(solar);
+            if (!matched && d >= 29) {
+              // 下一节令当天(两节令相隔29至32天)，整点可能已过节令，往前推1小时再验证
+              solar = solar.nextHour(-1);
+              matched = isMatch(solar);
             }
-            for (var i = 0, j = hours.length; i < j; i++) {
-              var hour = hours[i];
-              var mi = 0;
-              var s = 0;
-              if (d === 0 && hour === solarTime.getHour()) {
-                // 如果正好是节令当天，且小时和节令的小时数相等的极端情况，把分钟和秒钟带上
-                mi = solarTime.getMinute();
-                s = solarTime.getSecond();
-              }
-              // 验证一下
-              var solar = Solar.fromYmdHms(solarTime.getYear(), solarTime.getMonth(), solarTime.getDay(), hour, mi, s);
-              var matched = isMatch(solar);
-              if (!matched && d >= 29) {
-                // 下一节令当天(两节令相隔29至32天)，整点可能已过节令，往前推1小时再验证
-                solar = solar.nextHour(-1);
-                matched = isMatch(solar);
-              }
-              if (matched) {
-                l.push(solar);
-              }
+            if (matched && solar.getYear() >= baseYear) {
+              l.push(solar);
             }
           }
         }
