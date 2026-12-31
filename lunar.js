@@ -5337,11 +5337,8 @@
         return l;
       },
       getXunIndex:function(ganZhi){
-        var diff = this.find(ganZhi, this.GAN).index - this.find(ganZhi, this.ZHI).index;
-        if (diff < 0) {
-          diff += 12;
-        }
-        return Math.floor(diff/2);
+        // 每旬10个干支
+        return Math.floor(this.getJiaZiIndex(ganZhi) / 10);
       },
       getXun:function(ganZhi){
         return this.XUN[this.getXunIndex(ganZhi)];
@@ -5819,7 +5816,7 @@
               getIndex:function(){return this._p.index;},
               getMonthInChinese:function(){return LunarUtil.MONTH[this._p.index + 1];},
               getGanZhi:function(){
-                var yearGanIndex = LunarUtil.find(this._p.liuNian.getGanZhi(), LunarUtil.GAN).index - 1;
+                var yearGanIndex = LunarUtil.getJiaZiIndex(this._p.liuNian.getGanZhi()) % 10;
                 var offset = [2, 4, 6, 8, 0][yearGanIndex % 5];
                 var gan = LunarUtil.GAN[(this._p.index + offset) % 10 + 1];
                 var zhi = LunarUtil.ZHI[(this._p.index + LunarUtil.BASE_MONTH_ZHI_INDEX) % 12 + 1];
