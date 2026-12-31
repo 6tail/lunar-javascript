@@ -561,17 +561,24 @@
         baseYear = 1900;
       }
       var l = [];
+      // 天干地支在不同语言中的长度不一，用六十甲子序号推算
+      var yearIndex = LunarUtil.getJiaZiIndex(yearGanZhi);
+      var monthIndex = LunarUtil.getJiaZiIndex(monthGanZhi);
+      var timeIndex = LunarUtil.getJiaZiIndex(timeGanZhi);
+      if (yearIndex < 0 || monthIndex < 0 || timeIndex < 0) {
+        return l;
+      }
       // 月地支距寅月的偏移值
-      var m = LunarUtil.index(monthGanZhi.substring(1), LunarUtil.ZHI, -1) - 2;
+      var m = monthIndex % 12 - 2;
       if (m < 0) {
         m += 12;
       }
       // 月天干要一致
-      if (((LunarUtil.index(yearGanZhi.substring(0, 1), LunarUtil.GAN, -1) + 1) * 2 + m) % 10 !== LunarUtil.index(monthGanZhi.substring(0,1), LunarUtil.GAN, -1)) {
+      if ((yearIndex % 10 * 2 + 2 + m) % 10 !== monthIndex % 10) {
         return l;
       }
       // 1年的立春是辛酉，序号57
-      var y = LunarUtil.getJiaZiIndex(yearGanZhi) - 57;
+      var y = yearIndex - 57;
       if (y < 0) {
         y += 60;
       }
@@ -579,7 +586,7 @@
       // 节令偏移值
       m *= 2;
       // 时辰地支转时刻，子时按零点算
-      var h = LunarUtil.index(timeGanZhi.substring(1), LunarUtil.ZHI, -1) * 2;
+      var h = timeIndex % 12 * 2;
       var hours = [h];
       if (0 === h && 2 === sect) {
         hours = [0, 23];
