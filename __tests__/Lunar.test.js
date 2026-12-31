@@ -682,3 +682,15 @@ test('test101', () => {
   expect(lunar.getDayJiShen().toString()).toBe('阳德,六仪,续世,解神,司命');
   expect(lunar.getDayXiongSha().toString()).toBe('月破,大耗,灾煞,天火,厌对,招摇,五虚,血忌');
 });
+
+test('二十八宿的动物', () => {
+  const animals = {};
+  for (let i = 0; i < 28; i++) {
+    const lunar = Solar.fromYmd(2020, 1, 1 + i).getLunar();
+    animals[lunar.getXiu()] = lunar.getZheng() + lunar.getAnimal();
+  }
+  expect(animals['胃']).toBe('土雉');
+  expect(animals['壁']).toBe('水貐');
+  expect(animals['室']).toBe('火猪');
+  expect(new Set(Object.values(animals)).size).toBe(28);
+});
