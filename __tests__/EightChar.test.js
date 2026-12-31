@@ -1,4 +1,22 @@
-var {Solar, Lunar} = require('../lunar');
+var {Solar, Lunar, I18n} = require('../lunar');
+
+test('切换语言后的藏干和地支十神', () => {
+  const eightChar = Solar.fromYmdHms(2005, 12, 23, 8, 37, 0).getLunar().getEightChar();
+  try {
+    I18n.setLanguage('en');
+    expect(eightChar.getYear()).toBe('YiYou');
+    expect(eightChar.getYearHideGan()).toStrictEqual(['Xin']);
+    expect(eightChar.getTimeHideGan()).toStrictEqual(['Wu', 'Yi', 'Gui']);
+    const names = ['ss.shangGuan', 'ss.zhengCai', 'ss.zhengGuan', 'ss.pianYin', 'ss.jieCai', 'ss.shiShen', 'ss.biJian', 'ss.qiSha', 'ss.pianCai', 'ss.zhengYin'].map(key => I18n.getMessage(key));
+    for (const l of [eightChar.getYearShiShenZhi(), eightChar.getMonthShiShenZhi(), eightChar.getDayShiShenZhi(), eightChar.getTimeShiShenZhi()]) {
+      l.forEach(name => expect(names).toContain(name));
+    }
+  } finally {
+    I18n.setLanguage('chs');
+  }
+  expect(eightChar.getYearHideGan()).toStrictEqual(['辛']);
+  expect(eightChar.getTimeHideGan()).toStrictEqual(['戊', '乙', '癸']);
+});
 
 test('test1', () => {
   const solar = Solar.fromYmdHms(2005, 12, 23, 8, 37, 0);

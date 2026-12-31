@@ -8372,11 +8372,12 @@
           var x = key.replace(/{(.[^}]*)}/g, function($0, $1) {
             return _getMessage($1);
           });
-          var arr = dict[key];
-          for (var i = 0, j = arr.length; i < j; i++) {
-            arr[i] = arr[i].replace(/{(.[^}]*)}/g, function($0, $1) {
+          // 不能修改原数组，否则占位符丢失，无法再切换到其他语言
+          var arr = [];
+          for (var i = 0, j = dict[key].length; i < j; i++) {
+            arr.push(dict[key][i].replace(/{(.[^}]*)}/g, function($0, $1) {
               return _getMessage($1);
-            });
+            }));
           }
           o[k][x] = arr;
         }
