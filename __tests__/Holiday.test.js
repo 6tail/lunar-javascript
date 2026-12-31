@@ -90,3 +90,12 @@ test('test2025', () => {
   const holiday = HolidayUtil.getHoliday(2025, 1, 1);
   expect(holiday.getName()).toBe('元旦节');
 });
+
+test('2012年劳动节和国庆节调休', () => {
+  // 国办发明电〔2011〕45号：4月28日、9月29日上班，5月2日、10月8日为普通工作日
+  expect(HolidayUtil.getHoliday(2012, 5, 2)).toBe(null);
+  expect(HolidayUtil.getHoliday(2012, 10, 8)).toBe(null);
+  expect(HolidayUtil.getHolidaysByTarget(2012, 5, 1).map(holiday => holiday.getDay())).toStrictEqual(['2012-04-28', '2012-04-29', '2012-04-30', '2012-05-01']);
+  expect(HolidayUtil.getHoliday(2012, 9, 29).isWork()).toBe(true);
+  expect(HolidayUtil.getHoliday(2012, 10, 7).isWork()).toBe(false);
+});
