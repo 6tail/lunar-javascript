@@ -1,4 +1,4 @@
-var {LunarMonth} = require('../lunar');
+var {LunarMonth, I18n} = require('../lunar');
 
 test('test1', () => {
   const month = LunarMonth.fromYm(2023, 1);
@@ -49,4 +49,15 @@ test('方位描述', () => {
   month = LunarMonth.fromYm(2023, -2);
   expect(month.getPositionXiDesc()).toBe('西北');
   expect(month.getPositionCaiDesc()).toBe('东北');
+});
+
+test('切换语言后的太岁方位', () => {
+  const positions = () => [1, 3, 4].map(m => LunarMonth.fromYm(2023, m)).map(month => month.getPositionTaiSui() + ' ' + month.getPositionTaiSuiDesc());
+  expect(positions()).toStrictEqual(['艮 东北', '坤 西南', '巽 东南']);
+  try {
+    I18n.setLanguage('en');
+    expect(positions()).toStrictEqual(['Gen Northeast', 'Kun Southwest', 'Xun Southeast']);
+  } finally {
+    I18n.setLanguage('chs');
+  }
 });
