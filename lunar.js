@@ -2884,17 +2884,17 @@
             case 1:
             case 5:
             case 9:
-              p = '艮';
+              p = I18n.getMessage('bg.gen');
               break;
             case 3:
             case 7:
             case 11:
-              p = '坤';
+              p = I18n.getMessage('bg.kun');
               break;
             case 4:
             case 8:
             case 12:
-              p = '巽';
+              p = I18n.getMessage('bg.xun');
               break;
             default:
               p = LunarUtil.POSITION_GAN[Solar.fromJulianDay(this.getFirstJulianDay()).getLunar().getMonthGanIndex()];
