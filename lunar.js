@@ -5502,33 +5502,23 @@
       if(!data){
         return;
       }
-      var append = [];
       while(data.length>=_SIZE){
         var segment = data.substring(0,_SIZE);
         var day = segment.substring(0,8);
         var remove = _TAG_REMOVE === segment.substring(8, 9);
-        var holiday = _getHoliday([day]);
-        if(!holiday){
-          if (!remove) {
-            append.push(segment);
+        // 只按记录开头的日期定位，跳过其他记录的关联节日日期。
+        var index = _DATA_IN_USE.indexOf(day);
+        while(index >= 0 && index % _SIZE !== 0){
+          index = _DATA_IN_USE.indexOf(day, index + 1);
+        }
+        if(index < 0){
+          if(!remove){
+            _DATA_IN_USE += segment;
           }
         }else{
-          var nameIndex = -1;
-          for(var i=0,j=_NAMES_IN_USE.length;i<j;i++){
-            if(_NAMES_IN_USE[i]===holiday.getName()){
-              nameIndex = i;
-              break;
-            }
-          }
-          if(nameIndex>-1){
-            var old = day + String.fromCharCode(nameIndex + _ZERO) + (holiday.isWork() ? '0' : '1') + holiday.getTarget().replace(/-/g, '');
-            _DATA_IN_USE = _DATA_IN_USE.replace(new RegExp(old, 'g'), remove ? '' : segment);
-          }
+          _DATA_IN_USE = _DATA_IN_USE.substring(0, index) + (remove ? '' : segment) + _DATA_IN_USE.substring(index + _SIZE);
         }
         data = data.substring(_SIZE);
-      }
-      if(append.length>0){
-        _DATA_IN_USE += append.join('');
       }
     };
     var _fix = function(args){

@@ -43,6 +43,30 @@ test('test1', () => {
   expect(days).toEqual(days.slice().sort());
 });
 
+test('同名假期按日期修改和删除', () => {
+  jest.resetModules();
+  const {HolidayUtil} = require('../lunar');
+  const names = HolidayUtil.NAMES.concat(['休息日', '休息日']);
+  HolidayUtil.fix(names, '20990501912099050220990502:120990502');
+  HolidayUtil.fix('20990502:020990503');
+  const holiday = HolidayUtil.getHoliday('2099-05-02');
+  expect(holiday.isWork()).toBe(true);
+  expect(holiday.getTarget()).toBe('2099-05-03');
+  HolidayUtil.fix('20990502~000000000');
+  expect(HolidayUtil.getHoliday('2099-05-02')).toBe(null);
+  expect(HolidayUtil.getHoliday('2099-05-01').getTarget()).toBe('2099-05-02');
+});
+
+test('同一批次内先追加再修改同一天的假期', () => {
+  jest.resetModules();
+  const {HolidayUtil} = require('../lunar');
+  HolidayUtil.fix('209905010120990501209905010020990502');
+  const holidays = HolidayUtil.getHolidays(2099, 5);
+  expect(holidays).toHaveLength(1);
+  expect(holidays[0].isWork()).toBe(true);
+  expect(holidays[0].getTarget()).toBe('2099-05-02');
+});
+
 test('国庆调休与假期之间有中秋节', () => {
   const holidays = HolidayUtil.getHolidaysByTarget(2026, 10, 1);
   expect(holidays.map(h => h.getDay())).toEqual([
