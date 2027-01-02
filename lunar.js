@@ -656,15 +656,20 @@
       fromBaZi:function(yearGanZhi,monthGanZhi,dayGanZhi,timeGanZhi,sect,baseYear){return _fromBaZi(yearGanZhi,monthGanZhi,dayGanZhi,timeGanZhi,sect,baseYear);}
     };
   })();
+  // 节气译名可能在语言不变时更新，使用版本号使已有农历对象同步。
+  var _jieQiNamesRevision = 0;
   var Lunar = (function(){
     var _computeJieQi = function(o,ly) {
       o['jieQiList'] = [];
+      o['jieQiSolarList'] = [];
       o['jieQi'] = {};
       var julianDays = ly.getJieQiJulianDays();
       for (var i = 0, j = LunarUtil.JIE_QI_IN_USE.length; i < j; i++) {
         var key = LunarUtil.JIE_QI_IN_USE[i];
+        var solar = Solar.fromJulianDay(julianDays[i]);
         o['jieQiList'].push(key);
-        o['jieQi'][key] = Solar.fromJulianDay(julianDays[i]);
+        o['jieQiSolarList'].push(solar);
+        o['jieQi'][key] = solar;
       }
     };
     var _computeYear = function(o,solar,year){
@@ -897,7 +902,7 @@
       var gz = _compute(year,hour,minute,second,solar,ly);
       return {
         _p:{
-          lang: I18n.getLanguage(),
+          jieQiNamesRevision: _jieQiNamesRevision,
           year:year,
           month:month,
           day:day,
@@ -925,6 +930,7 @@
           weekIndex:gz.weekIndex,
           jieQi:gz.jieQi,
           jieQiList:gz.jieQiList,
+          jieQiSolarList:gz.jieQiSolarList,
           solar:solar,
           eightChar:null
         },
@@ -1175,21 +1181,28 @@
           return LunarUtil.POSITION_DESC[this.getYearPositionTaiSui(sect)];
         },
         _checkLang:function(){
-          var lang = I18n.getLanguage();
-          if (this._p.lang !== lang) {
-            var values = [];
-            var i, j;
-            for (i = 0, j = LunarUtil.JIE_QI_IN_USE.length; i < j; i++) {
-              var oldKey = this._p.jieQiList[i];
-              values.push(this._p.jieQi[oldKey]);
+          if (this._p.jieQiNamesRevision !== _jieQiNamesRevision) {
+            var i, j, oldKey;
+            var counts = Object.create(null);
+            for (i = 0, j = this._p.jieQiList.length; i < j; i++) {
+              oldKey = this._p.jieQiList[i];
+              counts[oldKey] = (counts[oldKey] || 0) + 1;
+            }
+            for (i = 0, j = this._p.jieQiList.length; i < j; i++) {
+              oldKey = this._p.jieQiList[i];
+              // 唯一旧译名对应的表项可能已被调用者修改，应保留该值。
+              if (counts[oldKey] === 1) {
+                this._p.jieQiSolarList[i] = this._p.jieQi[oldKey];
+              }
               delete this._p.jieQi[oldKey];
             }
             for (i = 0, j = LunarUtil.JIE_QI_IN_USE.length; i < j; i++) {
               var newKey = LunarUtil.JIE_QI_IN_USE[i];
               this._p.jieQiList[i] = newKey;
-              this._p.jieQi[newKey] = values[i];
+              // 译名可能重复，按节气顺序保留各自时间，避免改回译名时丢失。
+              this._p.jieQi[newKey] = this._p.jieQiSolarList[i];
             }
-            this._p.lang = lang;
+            this._p.jieQiNamesRevision = _jieQiNamesRevision;
           }
         },
         _getJieQiSolar:function(name){
@@ -8392,9 +8405,16 @@
     };
 
     var _update = function() {
+      var oldJieQiNames = LunarUtil.JIE_QI_IN_USE.slice();
       var c;
       for (c in _arrays) {
         _updateArray(c);
+      }
+      for (var i = 0, j = oldJieQiNames.length; i < j; i++) {
+        if (oldJieQiNames[i] !== LunarUtil.JIE_QI_IN_USE[i]) {
+          _jieQiNamesRevision++;
+          break;
+        }
       }
       for (c in _dictString) {
         _updateStringDictionary(c);
