@@ -277,6 +277,16 @@ test('test29', () => {
   expect(timeList).toStrictEqual(['1812-02-18 16:00:00', '1992-03-05 15:00:00']);
 });
 
+test('八字转阳历，起始年1月、小寒之前的日期', () => {
+  const convert = (ganZhi, baseYear) => Solar.fromBaZi(...ganZhi.split(' '), 2, baseYear).map(solar => solar.toYmdHms());
+  // 2024-01-03在2023年大雪之后、2024年小寒之前
+  expect(convert('癸卯 甲子 丙寅 甲午', 2024)).toStrictEqual(['2024-01-03 12:00:00']);
+  expect(convert('癸卯 甲子 丙寅 甲午', 2023)).toStrictEqual(['2024-01-03 12:00:00']);
+  // 起始年之前的日期不返回
+  expect(convert('癸卯 甲子 丙寅 甲午', 2025)).toStrictEqual([]);
+  expect(convert('癸卯 甲子 乙卯 壬午', 2024)).toStrictEqual([]);
+});
+
 test('八字转阳历，下一节令当天、交节之前的时辰', () => {
   const convert = (ganZhi, sect) => Solar.fromBaZi(...ganZhi.split(' '), sect, 2000).map(solar => solar.toYmdHms());
   // 惊蛰 2015-03-06 05:55:40，与立春相隔30天，子时
